@@ -24,7 +24,7 @@
     background:radial-gradient(120% 90% at 50% -10%, #6c4bb0 0%, #3b2470 45%, #211243 100%); overflow:hidden; }
   .stage{ position:relative; width:min(440px,100vw); height:min(900px,100vh); overflow:hidden; }
   .overlay{ position:absolute; inset:0; background:rgba(20,10,40,.55); opacity:0; }
-  .overlay.show{ animation:fade .18s ease forwards; }
+  .overlay.show{ animation:fade .1s ease forwards; }
   @keyframes fade{ to{opacity:1;} }
 
   .modal{ position:absolute; left:50%; top:50%; width:380px; max-width:92vw;
@@ -36,14 +36,14 @@
     border:6px solid var(--brown); border-radius:24px; padding:44px 16px 16px; overflow:hidden;
     box-shadow:0 14px 0 var(--brown-d), 0 26px 40px var(--shadow), inset 0 0 0 3px #ffe9b8;
     transform:scale(.7); opacity:0; }
-  .panel.show{ animation:popPanel .26s cubic-bezier(.18,.85,.25,1) forwards; }
+  .panel.show{ animation:popPanel .2s cubic-bezier(.18,.85,.25,1) forwards; }
   @keyframes popPanel{ 0%{opacity:0;transform:scale(.78);}65%{opacity:1;transform:scale(1.03);}100%{opacity:1;transform:scale(1);} }
 
   /* mascot peeking over ribbon */
   .mascot{ position:absolute; top:0; left:50%; z-index:4; width:228px;
     transform:translateX(-50%) translateY(48px) scale(.85); opacity:0; }
   .mascot svg{ display:block; width:100%; height:auto; filter:drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
-  .mascot.show{ animation:mascotUp .38s cubic-bezier(.2,.8,.25,1) forwards; }
+  .mascot.show{ animation:mascotUp .28s cubic-bezier(.2,.8,.25,1) forwards; }
   @keyframes mascotUp{
     0%{ opacity:0; transform:translateX(-50%) translateY(48px) scale(.85); }
     65%{ opacity:1; transform:translateX(-50%) translateY(-6px) scale(1.02); }
@@ -53,7 +53,7 @@
   /* ribbon */
   .ribbon{ position:absolute; top:106px; left:50%;
     transform:translateX(-50%) translateY(-60px) scale(.7); opacity:0; z-index:6; width:312px; height:62px; will-change:transform; }
-  .ribbon.show{ animation:ribbonDrop .3s cubic-bezier(.2,.85,.25,1) forwards; }
+  .ribbon.show{ animation:ribbonDrop .24s cubic-bezier(.2,.85,.25,1) forwards; }
   @keyframes ribbonDrop{
     0%{ opacity:0; transform:translateX(-50%) translateY(-60px) scale(.7); }
     62%{ opacity:1; transform:translateX(-50%) translateY(5px) scale(1.05); }
@@ -82,9 +82,9 @@
   .card{ position:relative; background:linear-gradient(180deg,#f3d791,#ecca7d);
     border:4px solid var(--brown); border-radius:18px; padding:18px 14px 26px;
     box-shadow:inset 0 2px 0 #ffe9b8, 0 5px 0 var(--brown-d);
-    opacity:0; transform:translateX(-130%); will-change:transform; }
-  .card.show{ animation:cardIn .3s cubic-bezier(.2,.9,.25,1) forwards; }
-  @keyframes cardIn{ 0%{opacity:0;transform:translateX(-130%);}70%{opacity:1;transform:translateX(2%);}100%{opacity:1;transform:translateX(0);} }
+    opacity:0; transform:scale(.92); will-change:transform; }
+  .card.show{ animation:cardIn .2s cubic-bezier(.2,.85,.3,1) forwards; }
+  @keyframes cardIn{ 0%{opacity:0;transform:scale(.92);}65%{opacity:1;transform:scale(1.02);}100%{opacity:1;transform:scale(1);} }
   .ctitle{ text-align:center; color:var(--brown-tx); font-size:28px; }
   .getwrap{ display:flex; justify-content:center; margin-top:18px; }
 
@@ -98,7 +98,7 @@
   .gbtn::before{ content:""; position:absolute; left:6%; right:6%; top:3px; height:38%; border-radius:14px;
     background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0)); pointer-events:none; }
   .gbtn svg{ width:28px; height:28px; }
-  .gbtn.land{ animation:btnLand .42s cubic-bezier(.3,.65,.2,1) forwards; }
+  .gbtn.land{ animation:btnLand .32s cubic-bezier(.3,.65,.2,1) forwards; }
   @keyframes btnLand{
     0%   { opacity:0; transform:translateY(-44px) scaleX(.82) scaleY(1.26); }
     52%  { opacity:1; transform:translateY(0)     scaleX(1.28) scaleY(.7); }
@@ -117,7 +117,7 @@
     background:linear-gradient(180deg,#f6b733,#e89a1a); padding:8px;
     box-shadow:0 6px 0 var(--gold-dd), 0 10px 18px rgba(0,0,0,.25);
     opacity:0; transform:translateY(-70px) scale(1); }
-  .offer.show{ animation:bundleDrop .42s cubic-bezier(.3,.62,.2,1) forwards; }
+  .offer.show{ animation:bundleDrop .3s cubic-bezier(.3,.62,.2,1) forwards; }
   @keyframes bundleDrop{
     0%{ opacity:0; transform:translateY(-70px) scaleX(.96) scaleY(1.08); }
     55%{ opacity:1; transform:translateY(0) scaleX(1.05) scaleY(.84); }
@@ -347,26 +347,24 @@ function reset(){
 }
 function play(){
   reset();
-  at(0,   ()=>overlay.classList.add('show'));
-  at(120, ()=>panel.classList.add('show'));
-  at(230, ()=>mascot.classList.add('show'));
-  at(360, ()=>{ ribbon.classList.add('show'); sparkBurst(ribbon,12); });
-  at(420, ()=>xbtn.classList.add('show'));
-  // card slides in left->right, Get button HEAVY-lands ~240ms after
-  at(580, ()=>card.classList.add('show'));
-  at(820, ()=>{ getbtn.classList.add('land'); setTimeout(()=>sparkBurst(getbtn,16),200); });
-  at(1000,()=>sub.classList.add('show'));
-  // bundle drops, then shine + NO ADS slam
-  at(1120,()=>offer.classList.add('show'));
-  at(1700,()=>{ noads.classList.add('show'); setTimeout(()=>sparkBurst(noads,14),130); });
-  at(1880,()=>offerShine.classList.add('sweep'));
+  // panel + backdrop snap in instantly so nothing feels like waiting
+  at(0,  ()=>{ overlay.classList.add('show'); panel.classList.add('show'); });
+  // then a quick, ORDERED cascade (each beat readable, smooth eases)
+  at(110,()=>{ ribbon.classList.add('show'); sparkBurst(ribbon,10); });
+  at(140,()=>mascot.classList.add('show'));
+  at(175,()=>xbtn.classList.add('show'));
+  at(180,()=>card.classList.add('show'));
+  at(330,()=>{ getbtn.classList.add('land'); setTimeout(()=>sparkBurst(getbtn,15),130); });
+  at(380,()=>sub.classList.add('show'));
+  at(440,()=>offer.classList.add('show'));
+  at(720,()=>{ noads.classList.add('show'); setTimeout(()=>sparkBurst(noads,12),120); });
 }
 
 document.getElementById('replay').addEventListener('click', play);
 function fit(){ modal.style.setProperty('--fit',1); const h=modal.offsetHeight+12, w=modal.offsetWidth;
   const s=Math.min(1,(stage.clientHeight-16)/h,(stage.clientWidth-8)/w); modal.style.setProperty('--fit', s.toFixed(3)); }
 window.addEventListener('resize', fit);
-window.addEventListener('load', ()=>{ fit(); setTimeout(play,250); });
+window.addEventListener('load', ()=>{ fit(); play(); });
 </script>
 </body>
 </html>
