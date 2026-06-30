@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Watch Ad (Animated Mockup)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap');
+  :root{
+    --gold:#f6a821; --gold-d:#e08a12; --gold-dd:#b35e1a;
+    --cream:#fce6b0; --cream-2:#fbdf9e;
+    --brown:#7a4a23; --brown-d:#5f3818; --brown-tx:#5b3411;
+    --sub:#a07c46; --tan-border:#e0b06a;
+    --red:#d83a2a; --red-d:#a72718;
+    --green:#46c14e; --green-l:#7be36f; --green-d:#2f9a37; --green-tx:#1c5e1f;
+    --purple:#5a2a7a; --purple-d:#3e1c57;
+    --offer-red:#c0392b; --offer-red-d:#8e2a1f;
+    --shadow: rgba(60,30,10,.45);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; margin:0; }
+  body{ font-family:"Baloo 2", system-ui, "Segoe UI", Arial, sans-serif; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(120% 90% at 50% -10%, #6c4bb0 0%, #3b2470 45%, #211243 100%); overflow:hidden; }
+  .stage{ position:relative; width:min(440px,100vw); height:min(900px,100vh); overflow:hidden; }
+  .overlay{ position:absolute; inset:0; background:rgba(20,10,40,.55); opacity:0; }
+  .overlay.show{ animation:fade .18s ease forwards; }
+  @keyframes fade{ to{opacity:1;} }
+
+  .modal{ position:absolute; left:50%; top:50%; width:380px; max-width:92vw;
+    padding-top:132px;
+    transform:translate(-50%,-50%) scale(var(--fit,1)); will-change:transform; }
+
+  .panel{ position:relative;
+    background:linear-gradient(180deg,var(--cream) 0%, var(--cream-2) 100%);
+    border:6px solid var(--brown); border-radius:24px; padding:44px 16px 16px; overflow:hidden;
+    box-shadow:0 14px 0 var(--brown-d), 0 26px 40px var(--shadow), inset 0 0 0 3px #ffe9b8;
+    transform:scale(.7); opacity:0; }
+  .panel.show{ animation:popPanel .26s cubic-bezier(.18,.85,.25,1) forwards; }
+  @keyframes popPanel{ 0%{opacity:0;transform:scale(.78);}65%{opacity:1;transform:scale(1.03);}100%{opacity:1;transform:scale(1);} }
+
+  /* mascot peeking over ribbon */
+  .mascot{ position:absolute; top:0; left:50%; z-index:4; width:228px;
+    transform:translateX(-50%) translateY(48px) scale(.85); opacity:0; }
+  .mascot svg{ display:block; width:100%; height:auto; filter:drop-shadow(0 6px 6px rgba(0,0,0,.25)); }
+  .mascot.show{ animation:mascotUp .38s cubic-bezier(.2,.8,.25,1) forwards; }
+  @keyframes mascotUp{
+    0%{ opacity:0; transform:translateX(-50%) translateY(48px) scale(.85); }
+    65%{ opacity:1; transform:translateX(-50%) translateY(-6px) scale(1.02); }
+    100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  }
+
+  /* ribbon */
+  .ribbon{ position:absolute; top:106px; left:50%;
+    transform:translateX(-50%) translateY(-60px) scale(.7); opacity:0; z-index:6; width:312px; height:62px; will-change:transform; }
+  .ribbon.show{ animation:ribbonDrop .3s cubic-bezier(.2,.85,.25,1) forwards; }
+  @keyframes ribbonDrop{
+    0%{ opacity:0; transform:translateX(-50%) translateY(-60px) scale(.7); }
+    62%{ opacity:1; transform:translateX(-50%) translateY(5px) scale(1.05); }
+    100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+  .ribbon .tail{ position:absolute; top:14px; width:48px; height:40px;
+    background:linear-gradient(180deg,var(--gold-d),var(--gold-dd)); border:3px solid var(--brown-d); }
+  .ribbon .tail.l{ left:-12px; clip-path:polygon(0 0,100% 14%,72% 50%,100% 86%,0 100%); }
+  .ribbon .tail.r{ right:-12px; clip-path:polygon(100% 0,0 14%,28% 50%,0 86%,100% 100%); }
+  .ribbon .band{ position:absolute; left:50%; top:0; transform:translateX(-50%); width:274px; height:62px;
+    background:linear-gradient(180deg,#ffc24a 0%, var(--gold) 45%, var(--gold-d) 100%);
+    border:4px solid var(--brown-d); border-radius:14px; display:flex; align-items:center; justify-content:center;
+    box-shadow:inset 0 3px 0 #ffe39a, inset 0 -4px 0 rgba(150,70,10,.5); }
+  .ribbon .band span{ color:#fff; font-size:27px; letter-spacing:.5px;
+    -webkit-text-stroke:4px var(--brown-d); paint-order:stroke fill; text-shadow:0 2px 0 var(--brown-d); }
+
+  /* X */
+  .xbtn{ position:absolute; top:-20px; right:-16px; z-index:7; width:44px; height:44px; border-radius:12px;
+    background:linear-gradient(180deg,#f1604c,var(--red) 55%,var(--red-d)); border:3px solid #fff;
+    box-shadow:0 4px 0 var(--red-d), 0 7px 10px rgba(0,0,0,.3); display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:22px; cursor:pointer; transform:scale(0); opacity:0; }
+  .xbtn.show{ animation:popX .2s cubic-bezier(.2,.9,.3,1) .15s forwards; }
+  .xbtn:active{ transform:translateY(3px) scale(.96); box-shadow:0 1px 0 var(--red-d); }
+  @keyframes popX{ 0%{opacity:0;transform:scale(0);}70%{opacity:1;transform:scale(1.12);}100%{opacity:1;transform:scale(1);} }
+
+  /* inner card */
+  .card{ position:relative; background:linear-gradient(180deg,#f3d791,#ecca7d);
+    border:4px solid var(--brown); border-radius:18px; padding:18px 14px 26px;
+    box-shadow:inset 0 2px 0 #ffe9b8, 0 5px 0 var(--brown-d);
+    opacity:0; transform:translateX(-130%); will-change:transform; }
+  .card.show{ animation:cardIn .3s cubic-bezier(.2,.9,.25,1) forwards; }
+  @keyframes cardIn{ 0%{opacity:0;transform:translateX(-130%);}70%{opacity:1;transform:translateX(2%);}100%{opacity:1;transform:translateX(0);} }
+  .ctitle{ text-align:center; color:var(--brown-tx); font-size:28px; }
+  .getwrap{ display:flex; justify-content:center; margin-top:18px; }
+
+  /* green button (heavy snappy landing) */
+  .gbtn{ position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:14px; cursor:pointer; padding:10px 26px; min-height:56px;
+    background:linear-gradient(180deg,var(--green-l) 0%, var(--green) 52%, var(--green-d) 100%);
+    border:3px solid #d8ffd6;
+    box-shadow:0 5px 0 #1f7a26, 0 7px 12px rgba(20,90,30,.3), inset 0 1px 1px rgba(255,255,255,.5);
+    color:#fff; font-size:25px; text-shadow:0 2px 0 var(--green-tx); opacity:0; will-change:transform; }
+  .gbtn::before{ content:""; position:absolute; left:6%; right:6%; top:3px; height:38%; border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0)); pointer-events:none; }
+  .gbtn svg{ width:28px; height:28px; }
+  .gbtn.land{ animation:btnLand .42s cubic-bezier(.3,.65,.2,1) forwards; }
+  @keyframes btnLand{
+    0%   { opacity:0; transform:translateY(-44px) scaleX(.82) scaleY(1.26); }
+    52%  { opacity:1; transform:translateY(0)     scaleX(1.28) scaleY(.7); }
+    68%  { opacity:1; transform:translateY(-7px)  scaleX(.93) scaleY(1.1); }
+    84%  { opacity:1; transform:translateY(0)     scaleX(1.03) scaleY(.97); }
+    100% { opacity:1; transform:translateY(0)     scale(1); } }
+  .gbtn:active{ transform:translateY(3px) scale(.98); box-shadow:0 2px 0 #1f7a26; }
+
+  .sub{ text-align:center; color:var(--sub); font-size:18px; margin:16px 0 10px;
+    opacity:0; transform:translateY(8px); }
+  .sub.show{ animation:rise .22s ease-out forwards; }
+  @keyframes rise{ to{opacity:1; transform:none;} }
+
+  /* bundle (offer) */
+  .offer{ position:relative; border:4px solid var(--gold); border-radius:18px;
+    background:linear-gradient(180deg,#f6b733,#e89a1a); padding:8px;
+    box-shadow:0 6px 0 var(--gold-dd), 0 10px 18px rgba(0,0,0,.25);
+    opacity:0; transform:translateY(-70px) scale(1); }
+  .offer.show{ animation:bundleDrop .42s cubic-bezier(.3,.62,.2,1) forwards; }
+  @keyframes bundleDrop{
+    0%{ opacity:0; transform:translateY(-70px) scaleX(.96) scaleY(1.08); }
+    55%{ opacity:1; transform:translateY(0) scaleX(1.05) scaleY(.84); }
+    74%{ opacity:1; transform:translateY(-6px) scaleX(.99) scaleY(1.04); }
+    100%{ opacity:1; transform:translateY(0) scale(1); } }
+  .offer-shine{ position:absolute; inset:0; z-index:8; border-radius:14px; overflow:hidden; pointer-events:none; }
+  .offer-shine::before{ content:""; position:absolute; top:-25%; left:-80%; width:60%; height:150%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.9), transparent); transform:skewX(-18deg); opacity:0; }
+  .offer-shine.sweep::before{ animation:bundleShine .8s cubic-bezier(.3,.7,.3,1) forwards; }
+  @keyframes bundleShine{ 0%{left:-80%;opacity:0;}15%{opacity:1;}100%{left:150%;opacity:0;} }
+  .offer-shine::after{ content:""; position:absolute; inset:0; border-radius:14px;
+    background:radial-gradient(120% 90% at 50% 35%, rgba(255,255,255,.55), transparent 70%); opacity:0; }
+  .offer-shine.sweep::after{ animation:bundleGlow .55s ease-out forwards; }
+  @keyframes bundleGlow{ 0%{opacity:0;}30%{opacity:.7;}100%{opacity:0;} }
+
+  .offer-inner{ display:flex; gap:8px; background:linear-gradient(180deg,var(--offer-red),var(--offer-red-d));
+    border-radius:12px; padding:10px; overflow:hidden; position:relative; }
+  .scene{ flex:1; background:linear-gradient(180deg,#7a3d12,#4d2408); border-radius:8px; padding:6px; display:flex; align-items:flex-end; min-height:130px; }
+  .rewards{ flex:0 0 132px; background:linear-gradient(180deg,#6a2f8c,var(--purple-d)); border-radius:8px; padding:10px 6px;
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 4px; align-content:center; }
+  .reward{ display:flex; flex-direction:column; align-items:center; gap:1px; }
+  .reward .amt{ color:#fff; font-size:14px; -webkit-text-stroke:2px #3a1655; paint-order:stroke fill; }
+
+  .noads{ position:absolute; top:6px; left:-4px; z-index:9;
+    background:linear-gradient(180deg,#ffd24a,var(--gold-d)); color:var(--offer-red); font-size:14px; letter-spacing:1px;
+    padding:4px 22px 4px 12px; clip-path:polygon(0 0,100% 0,86% 50%,100% 100%,0 100%);
+    border-top:2px solid #fff3c4; border-bottom:2px solid #b87a0e; -webkit-text-stroke:.6px #fff; paint-order:stroke fill;
+    transform:scale(0); transform-origin:left center; }
+  .noads.show{ animation:noadsSlam .34s cubic-bezier(.2,.8,.25,1) forwards; }
+  @keyframes noadsSlam{ 0%{opacity:0;transform:scale(2.3) rotate(-10deg);}50%{opacity:1;transform:scale(.82) rotate(3deg);}72%{transform:scale(1.1) rotate(-2deg);}88%{transform:scale(.97) rotate(1deg);}100%{opacity:1;transform:scale(1) rotate(0);} }
+
+  .offer-bottom{ display:flex; align-items:center; justify-content:space-between; padding:6px 6px 2px; }
+  .offer-bottom .lbl{ color:var(--brown-d); font-size:14px; }
+  .subscribe{ background:linear-gradient(180deg,#6ee06f,var(--green) 55%,var(--green-d)); border:3px solid #d4ffd6;
+    border-radius:12px; box-shadow:0 4px 0 #1f7a26, inset 0 2px 0 #d9ffdb; min-width:120px; min-height:38px; cursor:pointer; }
+  .subscribe:active{ transform:translateY(3px) scale(.97); box-shadow:0 1px 0 #1f7a26; }
+
+  /* VFX */
+  .spark{ position:absolute; pointer-events:none; z-index:50; background:#ffe169; transform:rotate(45deg);
+    border-radius:1px; box-shadow:0 0 6px #ffd24a; animation:sparkFly var(--d,.4s) cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes sparkFly{ 0%{opacity:1; transform:translate(0,0) rotate(45deg) scale(1);}100%{opacity:0; transform:translate(var(--dx),var(--dy)) rotate(225deg) scale(.2);} }
+  .ring{ position:absolute; pointer-events:none; z-index:49; width:120px; height:54px; margin:-27px 0 0 -60px;
+    border:4px solid #fff3b0; border-radius:14px; opacity:.9; animation:ringPop .42s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes ringPop{ 0%{transform:scale(.4); opacity:.95;}100%{transform:scale(1.7); opacity:0;} }
+  .glow{ position:absolute; pointer-events:none; z-index:48; width:150px; height:90px; margin:-45px 0 0 -75px; border-radius:50%;
+    background:radial-gradient(circle, rgba(190,255,180,.75), transparent 65%); animation:glowPop .42s ease-out forwards; }
+  @keyframes glowPop{ 0%{opacity:.9; transform:scale(.5);}100%{opacity:0; transform:scale(1.4);} }
+
+  .replay{ position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:80; display:flex; gap:8px; align-items:center;
+    background:rgba(0,0,0,.45); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:14px;
+    padding:9px 16px; border-radius:30px; cursor:pointer; font-family:system-ui,sans-serif; font-weight:700; }
+  .replay:active{ transform:translateX(-50%) scale(.96); }
+  .replay svg{ width:16px; height:16px; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.001s !important; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="overlay" id="overlay"></div>
+  <div class="modal" id="modal">
+    <div class="mascot" id="mascot">MASCOT_SVG</div>
+    <div class="ribbon" id="ribbon">
+      <div class="tail l"></div><div class="tail r"></div>
+      <div class="band"><span>Watch Ad</span></div>
+    </div>
+    <div class="panel" id="panel">
+      <div class="xbtn" id="xbtn">✕</div>
+
+      <div class="card" id="card">
+        <div class="ctitle">Watch Ad to Skip Time</div>
+        <div class="getwrap">
+          <div class="gbtn" id="getbtn">PLAY_ICON Get</div>
+        </div>
+      </div>
+
+      <div class="sub" id="sub">Monthly Ad-free Subscription</div>
+
+      <div class="offer" id="offer">
+        <div class="offer-shine" id="offerShine"></div>
+        <div class="noads" id="noads">NO ADS</div>
+        <div class="offer-inner">
+          <div class="scene">SCENE_ART</div>
+          <div class="rewards">REWARDS_GRID</div>
+        </div>
+        <div class="offer-bottom">
+          <div class="lbl">Monthly Subscription</div>
+          <div class="subscribe" id="subscribe"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="replay" id="replay">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
+    </svg> Replay
+  </div>
+</div>
+
+<script>
+/* mascot: orange dragon w/ 3D glasses, spear, popcorn */
+const MASCOT = `
+<svg viewBox="0 0 240 188" xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="pcs" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="8" fill="#fff" opacity=".82"/></pattern></defs>
+  <!-- striped tail -->
+  <path d="M60 170 q-34 -4 -38 -42 q-4 30 16 44 q-20 0 -16 20 q16 6 38 -6 z" fill="#f2953a" stroke="#c86a1a" stroke-width="2.5"/>
+  <g stroke="#d2792b" stroke-width="3" opacity=".8"><line x1="30" y1="134" x2="42" y2="140"/><line x1="26" y1="150" x2="40" y2="154"/></g>
+  <!-- spear -->
+  <g transform="rotate(9 176 96)">
+    <rect x="171" y="22" width="9" height="150" rx="4" fill="#9a6534" stroke="#6e4420" stroke-width="2.5"/>
+    <g stroke="#6e4420" stroke-width="2"><line x1="171" y1="66" x2="180" y2="60"/><line x1="171" y1="78" x2="180" y2="72"/></g>
+    <polygon points="175,4 190,18 184,36 166,36 161,18" fill="#9a4ed6" stroke="#6a2fae" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="175,4 184,36 175,22" fill="#c89bf0" opacity=".85"/>
+    <polygon points="175,4 166,36 175,22" fill="#7a36c0" opacity=".6"/>
+  </g>
+  <!-- body / chest -->
+  <ellipse cx="120" cy="160" rx="52" ry="34" fill="#f2953a"/>
+  <ellipse cx="116" cy="166" rx="32" ry="24" fill="#ffd9a0"/>
+  <!-- left arm + popcorn -->
+  <ellipse cx="86" cy="150" rx="13" ry="16" fill="#f2953a"/>
+  <rect x="60" y="150" width="36" height="32" rx="3" fill="#e23b2c"/>
+  <rect x="60" y="150" width="36" height="32" rx="3" fill="url(#pcs)"/>
+  <ellipse cx="68" cy="148" rx="6.5" ry="5" fill="#fff3c4"/><ellipse cx="79" cy="144" rx="7.5" ry="6" fill="#fff8d8"/><ellipse cx="90" cy="148" rx="6.5" ry="5" fill="#fff3c4"/>
+  <!-- right arm raised -->
+  <ellipse cx="158" cy="124" rx="14" ry="19" fill="#f2953a" transform="rotate(-18 158 124)"/>
+  <circle cx="172" cy="96" r="11" fill="#f7a94e"/>
+  <!-- head -->
+  <ellipse cx="108" cy="82" rx="47" ry="43" fill="#f5993a"/>
+  <!-- fins -->
+  <polygon points="116,42 124,16 134,44" fill="#2bbfd0" stroke="#1f93a1" stroke-width="1.5"/>
+  <polygon points="134,44 148,22 152,48" fill="#2bbfd0" stroke="#1f93a1" stroke-width="1.5"/>
+  <polygon points="152,48 167,34 164,62" fill="#2bbfd0" stroke="#1f93a1" stroke-width="1.5"/>
+  <!-- snout -->
+  <ellipse cx="64" cy="94" rx="31" ry="22" fill="#f7b15a"/>
+  <ellipse cx="55" cy="98" rx="20" ry="14" fill="#f7b15a"/>
+  <circle cx="47" cy="92" r="2.7" fill="#9c5a12"/><circle cx="58" cy="94" r="2.7" fill="#9c5a12"/>
+  <path d="M46 104 Q66 116 86 106" stroke="#9c5a12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <polygon points="56,106 60,114 64,106" fill="#fff"/>
+  <!-- 3D glasses -->
+  <rect x="72" y="62" width="66" height="23" rx="6" fill="#26262e"/>
+  <rect x="76" y="65" width="27" height="17" rx="4" fill="#e0402f"/>
+  <rect x="107" y="65" width="27" height="17" rx="4" fill="#2aa9d8"/>
+  <circle cx="89" cy="73" r="4" fill="#fff" opacity=".55"/><circle cx="120" cy="73" r="4" fill="#fff" opacity=".55"/>
+  <rect x="133" y="66" width="16" height="5" rx="2.5" fill="#26262e" transform="rotate(-14 133 66)"/>
+  <!-- necklace -->
+  <path d="M94 118 Q120 132 146 118" stroke="#8a5a2a" stroke-width="3" fill="none"/>
+  <polygon points="120,126 129,134 120,150 111,134" fill="#9a4ed6" stroke="#6a2fae" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="120,126 129,134 120,134" fill="#c89bf0" opacity=".8"/>
+</svg>`;
+
+/* bundle scene: baby dragon watching TV (reused) */
+const SCENE = `
+<svg viewBox="0 0 180 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+  <rect x="6" y="44" width="62" height="62" rx="12" fill="#4f9e54"/>
+  <rect x="2" y="62" width="16" height="40" rx="8" fill="#3f8a44"/>
+  <rect x="56" y="62" width="16" height="40" rx="8" fill="#3f8a44"/>
+  <ellipse cx="38" cy="88" rx="24" ry="20" fill="#f29b2e"/>
+  <ellipse cx="38" cy="92" rx="14" ry="13" fill="#ffd28a"/>
+  <circle cx="38" cy="54" r="20" fill="#f5a82f"/>
+  <ellipse cx="38" cy="62" rx="13" ry="9" fill="#ffd28a"/>
+  <circle cx="33" cy="61" r="1.6" fill="#9c5a12"/><circle cx="43" cy="61" r="1.6" fill="#9c5a12"/>
+  <circle cx="31" cy="49" r="5.5" fill="#fff"/><circle cx="45" cy="49" r="5.5" fill="#fff"/>
+  <circle cx="32" cy="50" r="2.6" fill="#1d4e6e"/><circle cx="46" cy="50" r="2.6" fill="#1d4e6e"/>
+  <polygon points="24,38 20,28 30,35" fill="#cdb892"/><polygon points="52,38 56,28 46,35" fill="#cdb892"/>
+  <polygon points="34,34 38,26 42,34" fill="#d98b1f"/>
+  <path d="M30 66 Q38 72 46 66" stroke="#9c5a12" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="14" y="88" width="20" height="20" rx="2" fill="#e23b2c"/><rect x="14" y="88" width="20" height="20" rx="2" fill="url(#stripes)"/>
+  <circle cx="18" cy="86" r="4" fill="#fff3c4"/><circle cx="24" cy="84" r="4.5" fill="#fff8d8"/><circle cx="30" cy="86" r="4" fill="#fff3c4"/>
+  <path d="M58 82 L66 82 L64 104 L60 104 Z" fill="#ff5b5b"/><rect x="62" y="72" width="2.5" height="14" fill="#cfe9ff"/>
+  <rect x="100" y="66" width="64" height="40" rx="8" fill="#3a6fd8"/><rect x="100" y="66" width="64" height="40" rx="8" fill="none" stroke="#2451aa" stroke-width="2"/>
+  <rect x="108" y="76" width="30" height="20" rx="3" fill="#21408f"/>
+  <g stroke="#4a7ff0" stroke-width="2"><line x1="111" y1="80" x2="111" y2="92"/><line x1="116" y1="80" x2="116" y2="92"/><line x1="121" y1="80" x2="121" y2="92"/><line x1="126" y1="80" x2="126" y2="92"/></g>
+  <circle cx="148" cy="82" r="4" fill="#8fb4ff"/><circle cx="148" cy="94" r="4" fill="#8fb4ff"/>
+  <g stroke="#b9c4cf" stroke-width="6" stroke-linecap="round"><line x1="120" y1="66" x2="132" y2="42"/><line x1="140" y1="66" x2="150" y2="46"/></g>
+  <circle cx="132" cy="38" r="9" fill="#9a4ed6"/><circle cx="129" cy="35" r="3" fill="#c89bf0"/>
+  <circle cx="151" cy="42" r="7" fill="#8a3ec8"/><circle cx="149" cy="40" r="2.4" fill="#c89bf0"/>
+  <defs><pattern id="stripes" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="6" fill="#fff" opacity=".75"/></pattern></defs>
+</svg>`;
+
+function reward(type){
+  if(type==='potion') return `<svg width="32" height="32" viewBox="0 0 30 30">
+    <path d="M12 4 h6 v6 l4 9 a7 7 0 0 1-14 0 l4-9 z" fill="#7be05a" stroke="#3a8f2a" stroke-width="1.6"/>
+    <rect x="11" y="2" width="8" height="4" rx="1.5" fill="#caa15a"/><polygon points="16,4 22,2 21,8 16,7" fill="#f1c34a"/></svg>`;
+  if(type==='coin') return `<svg width="32" height="32" viewBox="0 0 30 30">
+    <circle cx="15" cy="15" r="12" fill="#f7c83b" stroke="#c8870f" stroke-width="2"/>
+    <circle cx="15" cy="15" r="7.5" fill="none" stroke="#e0a417" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#fff0b8"/></svg>`;
+  return `<svg width="32" height="32" viewBox="0 0 30 30">
+    <polygon points="9,6 15,3 21,6 24,13 15,26 6,13" fill="#ff5fae" stroke="#c2367f" stroke-width="1.6" stroke-linejoin="round"/>
+    <polygon points="15,3 24,13 15,12" fill="#ff9ed1" opacity=".8"/><polygon points="15,3 6,13 15,12" fill="#e0408f" opacity=".7"/><polygon points="6,13 15,26 15,12" fill="#d62f86" opacity=".5"/></svg>`;
+}
+const PLAY = `<svg viewBox="0 0 30 30" fill="none"><rect x="3" y="8" width="20" height="15" rx="3.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M23 12 l5 -3 v13 l-5 -3 z" fill="#fff"/><polygon points="10,12 17,15.5 10,19" fill="#fff"/></svg>`;
+
+/* inject */
+document.getElementById('mascot').innerHTML = MASCOT;
+document.querySelector('.scene').innerHTML = SCENE;
+document.querySelector('.rewards').innerHTML = ['potion','coin','gem','gem']
+  .map(t=>`<div class="reward">${reward(t)}<div class="amt">3333</div></div>`).join('');
+const gb = document.getElementById('getbtn'); gb.innerHTML = gb.innerHTML.replace('PLAY_ICON', PLAY);
+
+/* VFX */
+const stage=document.getElementById('stage');
+function atCenter(el){ const r=el.getBoundingClientRect(), s=stage.getBoundingClientRect(); return {x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}; }
+function sparkBurst(el,n=16){
+  const c=atCenter(el);
+  for(let i=0;i<n;i++){ const sp=document.createElement('div'); sp.className='spark';
+    const a=Math.random()*Math.PI*2,d=30+Math.random()*54,sz=4+Math.random()*6;
+    sp.style.left=c.x+'px'; sp.style.top=c.y+'px'; sp.style.width=sz+'px'; sp.style.height=sz+'px';
+    sp.style.setProperty('--dx',Math.cos(a)*d+'px'); sp.style.setProperty('--dy',Math.sin(a)*d+'px'); sp.style.setProperty('--d',(240+Math.random()*200)+'ms');
+    if(Math.random()<.4){ sp.style.background='#d6ffcf'; sp.style.boxShadow='0 0 6px #8fe87f'; }
+    stage.appendChild(sp); setTimeout(()=>sp.remove(),700); }
+  const ring=document.createElement('div'); ring.className='ring'; ring.style.left=c.x+'px'; ring.style.top=c.y+'px'; stage.appendChild(ring); setTimeout(()=>ring.remove(),460);
+  const glow=document.createElement('div'); glow.className='glow'; glow.style.left=c.x+'px'; glow.style.top=c.y+'px'; stage.appendChild(glow); setTimeout(()=>glow.remove(),460);
+}
+
+/* timeline */
+const overlay=document.getElementById('overlay'), modal=document.getElementById('modal'), panel=document.getElementById('panel'),
+      mascot=document.getElementById('mascot'), ribbon=document.getElementById('ribbon'), xbtn=document.getElementById('xbtn'),
+      card=document.getElementById('card'), getbtn=document.getElementById('getbtn'), sub=document.getElementById('sub'),
+      offer=document.getElementById('offer'), offerShine=document.getElementById('offerShine'), noads=document.getElementById('noads');
+
+let timers=[]; const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+function reset(){
+  timers.forEach(clearTimeout); timers=[];
+  document.querySelectorAll('.spark,.ring,.glow').forEach(n=>n.remove());
+  [overlay,panel,mascot,ribbon,xbtn,card,sub,offer,offerShine,noads].forEach(e=>e.classList.remove('show','sweep'));
+  getbtn.classList.remove('land'); void modal.offsetWidth;
+}
+function play(){
+  reset();
+  at(0,   ()=>overlay.classList.add('show'));
+  at(120, ()=>panel.classList.add('show'));
+  at(230, ()=>mascot.classList.add('show'));
+  at(360, ()=>{ ribbon.classList.add('show'); sparkBurst(ribbon,12); });
+  at(420, ()=>xbtn.classList.add('show'));
+  // card slides in left->right, Get button HEAVY-lands ~240ms after
+  at(580, ()=>card.classList.add('show'));
+  at(820, ()=>{ getbtn.classList.add('land'); setTimeout(()=>sparkBurst(getbtn,16),200); });
+  at(1000,()=>sub.classList.add('show'));
+  // bundle drops, then shine + NO ADS slam
+  at(1120,()=>offer.classList.add('show'));
+  at(1700,()=>{ noads.classList.add('show'); setTimeout(()=>sparkBurst(noads,14),130); });
+  at(1880,()=>offerShine.classList.add('sweep'));
+}
+
+document.getElementById('replay').addEventListener('click', play);
+function fit(){ modal.style.setProperty('--fit',1); const h=modal.offsetHeight+12, w=modal.offsetWidth;
+  const s=Math.min(1,(stage.clientHeight-16)/h,(stage.clientWidth-8)/w); modal.style.setProperty('--fit', s.toFixed(3)); }
+window.addEventListener('resize', fit);
+window.addEventListener('load', ()=>{ fit(); setTimeout(play,250); });
+</script>
+</body>
+</html>
